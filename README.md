@@ -1,36 +1,57 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ELANG Interactive Dashboard
 
-## Getting Started
+A modern, professional analytics dashboard built with React (Next.js), TypeScript, and Tailwind CSS. The application consumes data from the DummyJSON REST API to provide insights into products, recipes, transactions, and community posts.
 
-First, run the development server:
+## 🚀 How to Run the Project
 
+### Using Docker (Recommended)
+You can run the entire project using Docker Compose:
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+docker-compose up --build
 ```
+The app will be accessible at `http://localhost:3000`.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Local Development
+To run the project locally on your machine:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1.  **Install dependencies**:
+    ```bash
+    npm install
+    ```
+2.  **Run the development server**:
+    ```bash
+    npm run dev
+    ```
+3.  **Build for production**:
+    ```bash
+    npm run build
+    npm start
+    ```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## ✅ Completed Pages & Features
 
-## Learn More
+*   **Dashboard Main**: Summary cards with real-time stats and data visualizations (ApexCharts).
+*   **Products Page**: full product catalog with search, sorting (by price, rating, name), and pagination.
+*   **Recipe Page**: Comprehensive recipe explorer with filtering by popular tags and meal types.
+*   **Cart Page**: Transaction visualization showing detailed cart information and associated products.
+*   **Posts Page**: Community content stream with reaction stats and view counts.
 
-To learn more about Next.js, take a look at the following resources:
+## 🛠️ Additional Technologies Used
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+*   **Next.js (App Router)**: For server-side rendering and efficient routing.
+*   **Tailwind CSS v4**: For the modern, professional UI design system.
+*   **lucide-react**: Premium icon set for consistent UI/UX.
+*   **react-apexcharts**: Interactive and responsive charts for data visualization.
+*   **Axios**: For robust API communication.
+*   **clsx & tailwind-merge**: Utilities for dynamic and safe CSS class management.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 🎨 UI/UX Highlights
 
-## Deploy on Vercel
+*   **Soft Color Palette**: Professional combination of Dark Blue (`#1e293b`), Slate Gray, and clean White backgrounds.
+*   **Responsive Layout**: Optimized for both mobile and desktop experiences with a collapsible sidebar.
+*   **Smooth Interactions**: Micro-animations and hover effects for a premium feel.
+*   **Modular Architecture**: Reusable UI components (Card, Button, Badge, Table, Input).
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 👨‍💻 Submission Info
+*   **GitHub Repository**: [Your Repo Link Here]
+*   **Accounts Invited**: `ramadhia` & `aziz8009`
