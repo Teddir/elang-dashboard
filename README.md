@@ -9,7 +9,7 @@ To run the project locally on your machine:
 
 1.  **Clone and Install dependencies**:
     ```bash
-    git clone [repository-url]
+    git clone https://github.com/Teddir/elang-dashboard
     cd elang-dashboard
     npm install
     ```
