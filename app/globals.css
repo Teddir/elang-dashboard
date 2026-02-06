@@ -9,6 +9,19 @@
   --accent: #3b82f6;
   --card: #ffffff;
   --border: #e2e8f0;
+  --muted: #f1f5f9;
+}
+
+.dark {
+  --background: #020617;
+  --foreground: #f1f5f9;
+  --primary: #f1f5f9;
+  --primary-foreground: #020617;
+  --secondary: #94a3b8;
+  --accent: #3b82f6;
+  --card: #0f172a;
+  --border: #1e293b;
+  --muted: #1e293b;
 }
 
 @theme inline {
@@ -20,6 +33,7 @@
   --color-accent: var(--accent);
   --color-card: var(--card);
   --color-border: var(--border);
+  --color-muted: var(--muted);
 }
 
 body {
@@ -27,6 +41,7 @@ body {
   color: var(--foreground);
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
   min-height: 100vh;
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 @layer components {

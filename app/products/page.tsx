@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 import {
   Search,
-  ArrowUpDown,
   ChevronLeft,
   ChevronRight,
   Filter,
@@ -11,7 +11,7 @@ import {
   Star,
   Plus
 } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn, formatRupiah } from "@/lib/utils";
 import { productService } from "@/services/dashboardService";
 import { Product } from "@/types";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -26,21 +26,23 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import Image from "next/image";
 
 const ITEMS_PER_PAGE = 8;
 
-export default function ProductsPage() {
+function ProductsContent() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
-  const [sortConfig, setSortConfig] = useState<{ key: keyof Product, direction: 'asc' | 'desc' } | null>(null);
+  const [sortConfig, setSortConfig] = useState<{ key: keyof Product | 'rating', direction: 'asc' | 'desc' } | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
+  const searchParams = useSearchParams();
 
   useEffect(() => {
     async function fetchProducts() {
       setLoading(true);
       try {
-        const data = await productService.getAll(100, 0); // Fetch more for client-side filtering/sorting demo
+        const data = await productService.getAll(100, 0);
         setProducts(data.products);
       } catch (error) {
         console.error("Failed to fetch products", error);
@@ -51,7 +53,13 @@ export default function ProductsPage() {
     fetchProducts();
   }, []);
 
-  // Filter and Sort logic
+  useEffect(() => {
+    const query = searchParams.get('search');
+    if (query) {
+      setSearchQuery(query);
+    }
+  }, [searchParams]);
+
   const filteredProducts = useMemo(() => {
     let result = [...products];
 
@@ -65,8 +73,10 @@ export default function ProductsPage() {
 
     if (sortConfig) {
       result.sort((a, b) => {
-        const aValue = a[sortConfig.key];
-        const bValue = b[sortConfig.key];
+        const aValue = a[sortConfig.key as keyof Product];
+        const bValue = b[sortConfig.key as keyof Product];
+
+        if (aValue === undefined || bValue === undefined) return 0;
 
         if (aValue < bValue) return sortConfig.direction === 'asc' ? -1 : 1;
         if (aValue > bValue) return sortConfig.direction === 'asc' ? 1 : -1;
@@ -84,7 +94,7 @@ export default function ProductsPage() {
 
   const totalPages = Math.ceil(filteredProducts.length / ITEMS_PER_PAGE);
 
-  const handleSort = (key: keyof Product) => {
+  const handleSort = (key: keyof Product | 'rating') => {
     let direction: 'asc' | 'desc' = 'asc';
     if (sortConfig && sortConfig.key === key && sortConfig.direction === 'asc') {
       direction = 'desc';
@@ -101,25 +111,25 @@ export default function ProductsPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-in fade-in duration-500">
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-primary tracking-tight">Products Management</h1>
-          <p className="text-secondary mt-1">Manage your catalog and inventory.</p>
+          <h1 className="text-3xl font-black text-primary tracking-tight">Product Management</h1>
+          <p className="text-secondary font-medium">Monitoring inventory status and market pricing in Indonesian Rupiah.</p>
         </div>
-        <Button className="w-full md:w-auto gap-2">
-          <Plus className="h-4 w-4" /> Add Product
+        <Button className="w-full md:w-auto gap-3 bg-accent hover:bg-accent/90 shadow-lg shadow-accent/20">
+          <Plus className="h-4 w-4" /> Add Premium SKU
         </Button>
       </div>
 
-      <Card>
-        <CardHeader className="pb-3 border-b border-border/50">
+      <Card className="border-none shadow-xl overflow-hidden">
+        <CardHeader className="pb-3 border-b border-border/50 bg-card/50">
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div className="relative flex-1 max-w-sm">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-secondary" />
               <Input
-                placeholder="Search products..."
-                className="pl-10"
+                placeholder="Search catalog..."
+                className="pl-10 bg-background border-border/50"
                 value={searchQuery}
                 onChange={(e) => {
                   setSearchQuery(e.target.value);
@@ -127,93 +137,131 @@ export default function ProductsPage() {
                 }}
               />
             </div>
-            <div className="flex items-center gap-2">
-              <Button variant="outline" size="sm" className="gap-2">
-                <Filter className="h-4 w-4" /> Filters
+            <div className="flex items-center gap-3">
+              <Button variant="outline" size="sm" className="gap-2 font-bold border-border/50">
+                <Filter className="h-4 w-4" /> Attributes
               </Button>
-              <Button variant="outline" size="sm" className="gap-2" onClick={() => handleSort('price')}>
-                <ArrowUpDown className="h-4 w-4" /> Sort by Price
-              </Button>
+              <div className="flex bg-muted p-1 rounded-lg">
+                <Button
+                  variant={sortConfig?.key === 'price' ? "primary" : "ghost"}
+                  size="sm"
+                  className="gap-2 h-8 px-3 text-xs font-bold"
+                  onClick={() => handleSort('price')}
+                >
+                  Price {sortConfig?.key === 'price' && (sortConfig.direction === 'asc' ? '↑' : '↓')}
+                </Button>
+                <Button
+                  variant={sortConfig?.key === 'rating' ? "primary" : "ghost"}
+                  size="sm"
+                  className="gap-2 h-8 px-3 text-xs font-bold"
+                  onClick={() => handleSort('rating')}
+                >
+                  Rating {sortConfig?.key === 'rating' && (sortConfig.direction === 'asc' ? '↑' : '↓')}
+                </Button>
+              </div>
             </div>
           </div>
         </CardHeader>
         <CardContent className="p-0">
           <Table>
             <TableHeader>
-              <TableRow className="hover:bg-transparent bg-background/50">
-                <TableHead className="w-[80px]">Image</TableHead>
-                <TableHead className="cursor-pointer hover:text-primary" onClick={() => handleSort('title')}>
-                  Product Name {sortConfig?.key === 'title' && (sortConfig.direction === 'asc' ? '↑' : '↓')}
-                </TableHead>
-                <TableHead className="cursor-pointer hover:text-primary" onClick={() => handleSort('category')}>Category</TableHead>
-                <TableHead className="cursor-pointer hover:text-primary" onClick={() => handleSort('price')}>Price</TableHead>
-                <TableHead className="cursor-pointer hover:text-primary" onClick={() => handleSort('stock')}>Stock</TableHead>
-                <TableHead className="cursor-pointer hover:text-primary" onClick={() => handleSort('rating')}>Rating</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+              <TableRow className="hover:bg-transparent bg-background/50 border-none">
+                <TableHead className="w-[100px] font-bold uppercase text-[10px] tracking-widest pl-6">Product</TableHead>
+                <TableHead className="font-bold uppercase text-[10px] tracking-widest">Details</TableHead>
+                <TableHead className="font-bold uppercase text-[10px] tracking-widest">Market Value</TableHead>
+                <TableHead className="font-bold uppercase text-[10px] tracking-widest">Availability</TableHead>
+                <TableHead className="font-bold uppercase text-[10px] tracking-widest">Feedback</TableHead>
+                <TableHead className="text-right pr-6 font-bold uppercase text-[10px] tracking-widest">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {paginatedProducts.map((product) => (
-                <TableRow key={product.id}>
-                  <TableCell>
-                    <img src={product.thumbnail} alt={product.title} className="h-10 w-10 rounded-lg object-cover bg-primary/5" />
-                  </TableCell>
-                  <TableCell>
-                    <div className="font-medium text-primary">{product.title}</div>
-                    <div className="text-xs text-secondary truncate max-w-[200px]">{product.brand}</div>
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant="outline" className="capitalize">{product.category.replace('-', ' ')}</Badge>
-                  </TableCell>
-                  <TableCell className="font-semibold text-primary">
-                    ${product.price.toFixed(2)}
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex items-center gap-2">
-                      <div className={cn(
-                        "h-1.5 w-1.5 rounded-full",
-                        product.stock > 20 ? "bg-emerald-500" : product.stock > 5 ? "bg-amber-500" : "bg-red-500"
-                      )}></div>
-                      {product.stock} units
+                <TableRow key={product.id} className="hover:bg-muted/30 border-border/40">
+                  <TableCell className="pl-6">
+                    <div className="relative h-14 w-14 rounded-xl overflow-hidden bg-primary/5 border border-border shadow-sm">
+                      <Image
+                        src={product.thumbnail}
+                        alt={product.title}
+                        fill
+                        className="object-cover p-1"
+                      />
                     </div>
                   </TableCell>
                   <TableCell>
-                    <div className="flex items-center gap-1">
-                      <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
-                      <span className="text-sm font-medium">{product.rating}</span>
+                    <div className="font-black text-primary text-base leading-tight">{product.title}</div>
+                    <div className="flex items-center gap-2 mt-1">
+                      <span className="text-xs text-secondary font-bold uppercase tracking-tight">{product.brand}</span>
+                      <span className="h-1 w-1 rounded-full bg-border"></span>
+                      <Badge variant="secondary" className="text-[9px] h-4 uppercase font-black bg-primary/5 text-secondary border-none">{product.category.replace('-', ' ')}</Badge>
                     </div>
                   </TableCell>
-                  <TableCell className="text-right">
-                    <Button variant="ghost" size="icon">
-                      <MoreVertical className="h-4 w-4" />
+                  <TableCell className="font-black text-primary text-lg">
+                    {formatRupiah(product.price)}
+                  </TableCell>
+                  <TableCell>
+                    <div className="space-y-1.5 min-w-[120px]">
+                      <div className="flex justify-between items-center pr-4">
+                        <span className={cn(
+                          "text-[10px] font-black uppercase",
+                          product.stock > 20 ? "text-emerald-500" : product.stock > 5 ? "text-amber-500" : "text-red-500"
+                        )}>
+                          {product.stock > 20 ? "High Stock" : product.stock > 5 ? "Limited" : "Out of Stock"}
+                        </span>
+                        <span className="text-[10px] font-bold text-secondary">{product.stock} Units</span>
+                      </div>
+                      <div className="h-1.5 w-full max-w-[100px] rounded-full bg-border/40 overflow-hidden">
+                        <div className={cn(
+                          "h-full rounded-full transition-all duration-1000",
+                          product.stock > 20 ? "bg-emerald-500" : product.stock > 5 ? "bg-amber-500" : "bg-red-500"
+                        )} style={{ width: `${Math.min(100, (product.stock / 50) * 100)}%` }}></div>
+                      </div>
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex items-center gap-1.5 bg-amber-50 dark:bg-amber-500/10 px-2 py-1 rounded-lg w-fit">
+                      <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                      <span className="text-sm font-black text-amber-700 dark:text-amber-400">{product.rating.toFixed(1)}</span>
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-right pr-6">
+                    <Button variant="ghost" size="icon" className="hover:bg-primary/5">
+                      <MoreVertical className="h-4 w-4 text-secondary" />
                     </Button>
                   </TableCell>
                 </TableRow>
               ))}
               {paginatedProducts.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={7} className="h-32 text-center text-secondary">
-                    No products found matching your search.
+                  <TableCell colSpan={6} className="h-64 text-center">
+                    <div className="flex flex-col items-center justify-center gap-3">
+                      <Search className="h-12 w-12 text-border" />
+                      <div className="space-y-1">
+                        <p className="font-black text-primary text-lg">No Results Found</p>
+                        <p className="text-sm text-secondary">We couldn&apos;t find any products matching &quot;{searchQuery}&quot;</p>
+                      </div>
+                      <Button variant="outline" className="mt-2" onClick={() => setSearchQuery("")}>Clear Search</Button>
+                    </div>
                   </TableCell>
                 </TableRow>
               )}
             </TableBody>
           </Table>
         </CardContent>
-        <div className="flex items-center justify-between p-4 border-t border-border/50">
-          <div className="text-sm text-secondary">
-            Showing <span className="font-medium text-primary">{(currentPage - 1) * ITEMS_PER_PAGE + 1}</span> to <span className="font-medium text-primary">{Math.min(currentPage * ITEMS_PER_PAGE, filteredProducts.length)}</span> of <span className="font-medium text-primary">{filteredProducts.length}</span> results
+        <div className="flex flex-col sm:flex-row items-center justify-between p-6 border-t border-border/50 bg-card/80">
+          <div className="text-xs font-bold text-secondary uppercase tracking-widest mb-4 sm:mb-0">
+            Displaying <span className="text-primary">{Math.min(currentPage * ITEMS_PER_PAGE, filteredProducts.length)}</span> of <span className="text-primary">{filteredProducts.length}</span> SKU Items
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
             <Button
               variant="outline"
               size="sm"
+              className="h-9 px-3 border-border/50 font-bold"
               onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
               disabled={currentPage === 1}
             >
-              <ChevronLeft className="h-4 w-4" />
+              <ChevronLeft className="h-4 w-4 mr-2" /> Previous
             </Button>
-            <div className="flex items-center gap-1 px-2">
+            <div className="flex items-center gap-1 bg-muted p-1 rounded-lg">
               {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
                 const pageNum = i + 1;
                 return (
@@ -221,26 +269,34 @@ export default function ProductsPage() {
                     key={pageNum}
                     variant={currentPage === pageNum ? "primary" : "ghost"}
                     size="sm"
-                    className="h-8 w-8 p-0"
+                    className="h-7 min-w-[28px] p-0 font-black text-xs"
                     onClick={() => setCurrentPage(pageNum)}
                   >
                     {pageNum}
                   </Button>
                 );
               })}
-              {totalPages > 5 && <span className="text-secondary px-1">...</span>}
             </div>
             <Button
               variant="outline"
               size="sm"
+              className="h-9 px-3 border-border/50 font-bold"
               onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
               disabled={currentPage === totalPages || totalPages === 0}
             >
-              <ChevronRight className="h-4 w-4" />
+              Next <ChevronRight className="h-4 w-4 ml-2" />
             </Button>
           </div>
         </div>
       </Card>
     </div>
+  );
+}
+
+export default function ProductsPage() {
+  return (
+    <Suspense fallback={<div className="flex h-[60vh] items-center justify-center"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-accent"></div></div>}>
+      <ProductsContent />
+    </Suspense>
   );
 }

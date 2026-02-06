@@ -8,14 +8,19 @@ import {
   FileText,
   TrendingUp,
   Package,
-  Clock
+  Clock,
+  ArrowRight
 } from "lucide-react";
+import Link from "next/link";
 import { StatsCard } from "@/components/dashboard/stats-card";
 import { ChartWrapper } from "@/components/ui/chart-wrapper";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { productService, recipeService, cartService, postService } from "@/services/dashboardService";
 import { Cart } from "@/types";
+import { formatRupiah } from "@/lib/utils";
+import { ApexOptions } from "apexcharts";
 
 export default function DashboardPage() {
   const [stats, setStats] = useState({
@@ -25,7 +30,7 @@ export default function DashboardPage() {
     posts: 0
   });
   const [recentCarts, setRecentCarts] = useState<Cart[]>([]);
-  const [categoryData, setCategoryData] = useState<{ name: string, data: number[] }[]>([]);
+  const [mixedChartSeries, setMixedChartSeries] = useState<ApexOptions['series']>([]);
   const [difficultyData, setDifficultyData] = useState<number[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -48,21 +53,31 @@ export default function DashboardPage() {
 
         setRecentCarts(carts.carts);
 
-        // Process Category Data for Chart
-        const categories: Record<string, number> = {};
-        products.products.forEach(p => {
-          categories[p.category] = (categories[p.category] || 0) + 1;
-        });
-        const topCategories = Object.entries(categories)
-          .sort((a, b) => b[1] - a[1])
-          .slice(0, 6);
+        // Process Mixed Chart Data to match requested "Professional" look
+        // We'll use Area (Profit), Column (Growth), Line (Sales)
+        const growthData = [140, 120, 190, 360, 140, 230, 170, 340, 260, 260, 120, 320];
+        const profitData = [210, 620, 480, 260, 520, 680, 410, 640, 520, 460, 530, 210];
+        const salesData = [200, 330, 110, 130, 380, 420, 580, 330, 380, 640, 450, 480];
 
-        setCategoryData([{
-          name: 'Products',
-          data: topCategories.map(c => c[1])
-        }]);
+        setMixedChartSeries([
+          {
+            name: 'Profit',
+            type: 'area',
+            data: profitData
+          },
+          {
+            name: 'Growth',
+            type: 'column',
+            data: growthData
+          },
+          {
+            name: 'Sales',
+            type: 'line',
+            data: salesData
+          }
+        ]);
 
-        // Process Recipe Difficulty for Pie Chart
+        // Process Recipe Difficulty
         const difficulty: Record<string, number> = { "Easy": 0, "Medium": 0, "Hard": 0 };
         recipes.recipes.forEach(r => {
           if (difficulty[r.difficulty] !== undefined) {
@@ -90,78 +105,126 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="text-3xl font-bold text-primary tracking-tight">Dashboard Overview</h1>
-        <p className="text-secondary mt-1">Welcome back, John! Here&apos;s what&apos;s happening today.</p>
+    <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
+      <div className="flex flex-col gap-2">
+        <h1 className="text-4xl font-black text-primary tracking-tight">Executive Dashboard</h1>
+        <p className="text-secondary font-medium">Monitoring platform performance and global metrics in real-time.</p>
       </div>
 
-      {/* Summary Stats */}
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
         <StatsCard
           title="Total Products"
           value={stats.products}
           icon={ShoppingBag}
           trend={{ value: 12, isUp: true }}
-          className="bg-white"
         />
         <StatsCard
           title="Total Recipes"
           value={stats.recipes}
           icon={UtensilsCrossed}
           trend={{ value: 5, isUp: true }}
-          className="bg-white"
+          className="bg-accent text-white"
         />
         <StatsCard
           title="Active Carts"
           value={stats.carts}
           icon={ShoppingCart}
           trend={{ value: 2.1, isUp: false }}
-          className="bg-white"
         />
         <StatsCard
           title="Total Posts"
           value={stats.posts}
           icon={FileText}
           trend={{ value: 8, isUp: true }}
-          className="bg-white"
         />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
-        {/* Main Chart */}
         <div className="lg:col-span-2">
           <ChartWrapper
-            title="Product Categories Distribution"
-            type="bar"
-            series={categoryData}
+            title="Sales Overview"
+            type="line"
+            series={mixedChartSeries}
             options={{
+              chart: {
+                stacked: false,
+                toolbar: { show: false },
+                zoom: { enabled: false }
+              },
+              stroke: {
+                width: [0, 0, 4],
+                curve: 'smooth'
+              },
+              colors: ['#f1f5f9', '#6366f1', '#d946ef'], // Grey Area, Indigo Column, Magenta Line
+              fill: {
+                type: ['gradient', 'solid', 'solid'],
+                gradient: {
+                  shadeIntensity: 1,
+                  opacityFrom: 0.7,
+                  opacityTo: 0.2,
+                  stops: [0, 90, 100]
+                }
+              },
               xaxis: {
-                categories: ['Beauty', 'Fragrances', 'Furniture', 'Groceries', 'Home', 'Kitchen']
+                categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Agu', 'Sep', 'Oct', 'Nov', 'Dec'],
+                axisBorder: { show: false },
+                axisTicks: { show: false }
+              },
+              yaxis: {
+                min: 0,
+                max: 700,
+                tickAmount: 7,
+                labels: {
+                  style: { colors: '#94a3b8', fontWeight: 600 }
+                }
+              },
+              grid: {
+                borderColor: '#f1f5f9',
+                strokeDashArray: 4,
+                xaxis: { lines: { show: false } }
+              },
+              legend: {
+                position: 'bottom',
+                horizontalAlign: 'center'
               },
               plotOptions: {
                 bar: {
-                  borderRadius: 6,
-                  columnWidth: '45%',
-                  distributed: true
+                  borderRadius: 4,
+                  columnWidth: '15%'
                 }
               },
-              colors: ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899']
+              markers: {
+                size: 0,
+                hover: { size: 6 }
+              }
             }}
           />
         </div>
 
-        {/* Recipe Difficulty Pie Chart */}
         <div>
           <ChartWrapper
-            title="Recipes by Difficulty"
+            title="Culinary Complexity"
             type="donut"
             series={difficultyData}
             options={{
               labels: ['Easy', 'Medium', 'Hard'],
               colors: ['#10b981', '#f59e0b', '#ef4444'],
-              legend: {
-                position: 'bottom'
+              legend: { position: 'bottom' },
+              plotOptions: {
+                pie: {
+                  donut: {
+                    size: '75%',
+                    labels: {
+                      show: true,
+                      total: {
+                        show: true,
+                        label: 'Total',
+                        fontSize: '14px',
+                        fontWeight: 'bold'
+                      }
+                    }
+                  }
+                }
               }
             }}
           />
@@ -169,33 +232,36 @@ export default function DashboardPage() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
-        {/* Recent Transactions / Carts */}
-        <Card className="lg:col-span-2">
-          <CardHeader>
+        <Card className="lg:col-span-2 border-none shadow-lg bg-card">
+          <CardHeader className="pb-4">
             <div className="flex items-center justify-between">
               <div>
-                <CardTitle>Recent Transactions</CardTitle>
-                <CardDescription>Latest active shopping sessions</CardDescription>
+                <CardTitle className="text-xl font-bold">Recent Transactions</CardTitle>
+                <CardDescription>Real-time updates from global shopping carts</CardDescription>
               </div>
-              <Badge variant="outline" className="text-secondary">View All</Badge>
+              <Link href="/carts">
+                <Button variant="ghost" size="sm" className="text-accent gap-2 font-bold hover:bg-accent/5">
+                  View All <ArrowRight className="h-4 w-4" />
+                </Button>
+              </Link>
             </div>
           </CardHeader>
           <CardContent>
-            <div className="space-y-4">
-              {recentCarts.slice(0, 5).map((cart) => (
-                <div key={cart.id} className="flex items-center justify-between p-4 rounded-xl border border-border/50 hover:bg-background transition-colors">
+            <div className="grid gap-4 sm:grid-cols-2">
+              {recentCarts.slice(0, 6).map((cart) => (
+                <div key={cart.id} className="group relative flex items-center justify-between p-4 rounded-2xl border border-border/50 bg-card hover:border-accent/40 hover:shadow-md transition-all">
                   <div className="flex items-center gap-4">
-                    <div className="h-10 w-10 rounded-full bg-primary/5 flex items-center justify-center text-primary">
-                      <ShoppingCart className="h-5 w-5" />
+                    <div className="h-12 w-12 rounded-xl bg-accent/10 flex items-center justify-center text-accent group-hover:bg-accent group-hover:text-white transition-colors">
+                      <ShoppingCart className="h-6 w-6" />
                     </div>
                     <div>
-                      <p className="font-semibold text-primary">Cart #{cart.id}</p>
-                      <p className="text-xs text-secondary">{cart.totalProducts} items</p>
+                      <p className="font-bold text-primary">Order Ref #{cart.id}</p>
+                      <p className="text-xs text-secondary font-medium tracking-wide">{cart.totalProducts} Premium Items</p>
                     </div>
                   </div>
                   <div className="text-right">
-                    <p className="font-bold text-accent">${cart.discountedTotal.toFixed(2)}</p>
-                    <Badge variant="success" className="text-[10px] py-0">Completed</Badge>
+                    <p className="font-black text-lg text-primary">{formatRupiah(cart.discountedTotal)}</p>
+                    <Badge variant="success" className="text-[10px] font-bold py-0.5 rounded-lg">LIVE</Badge>
                   </div>
                 </div>
               ))}
@@ -203,51 +269,68 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
 
-        {/* Quick Actions or Summary */}
         <div className="space-y-6">
-          <Card className="bg-primary text-primary-foreground">
+          <Card className="bg-primary text-primary-foreground border-none shadow-xl overflow-hidden relative transition-colors duration-300">
+            <div className="absolute top-0 right-0 p-4 opacity-10">
+              <TrendingUp className="h-24 w-24" />
+            </div>
             <CardHeader>
-              <CardTitle className="text-white">Quick Summary</CardTitle>
+              <CardTitle className="text-current font-black text-2xl">Quarterly Review</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="space-y-4">
-                <div className="flex items-center gap-3">
-                  <TrendingUp className="h-5 w-5 text-accent" />
-                  <span className="text-sm">Revenue up 12% this week</span>
+              <div className="space-y-5">
+                <div className="flex items-start gap-4">
+                  <div className="h-10 w-10 rounded-xl bg-white/10 dark:bg-black/20 flex items-center justify-center shrink-0">
+                    <TrendingUp className="h-6 w-6 text-emerald-400" />
+                  </div>
+                  <div>
+                    <p className="font-bold text-sm">Revenue Surplus</p>
+                    <p className="text-xs opacity-70">+12% over target projections</p>
+                  </div>
                 </div>
-                <div className="flex items-center gap-3">
-                  <Package className="h-5 w-5 text-accent" />
-                  <span className="text-sm">34 new products added</span>
+                <div className="flex items-start gap-4">
+                  <div className="h-10 w-10 rounded-xl bg-white/10 dark:bg-black/20 flex items-center justify-center shrink-0">
+                    <Package className="h-6 w-6 text-blue-400" />
+                  </div>
+                  <div>
+                    <p className="font-bold text-sm">Inventory Velocity</p>
+                    <p className="text-xs opacity-70">34 new high-demand SKUs added</p>
+                  </div>
                 </div>
-                <div className="flex items-center gap-3">
-                  <Clock className="h-5 w-5 text-accent" />
-                  <span className="text-sm">Server uptime 99.9%</span>
+                <div className="flex items-start gap-4">
+                  <div className="h-10 w-10 rounded-xl bg-white/10 dark:bg-black/20 flex items-center justify-center shrink-0">
+                    <Clock className="h-6 w-6 text-amber-400" />
+                  </div>
+                  <div>
+                    <p className="font-bold text-sm">Service Reliability</p>
+                    <p className="text-xs opacity-70">Maintaining 99.9% global uptime</p>
+                  </div>
                 </div>
               </div>
             </CardContent>
           </Card>
 
-          <Card>
-            <CardHeader>
-              <CardTitle>Inventory Status</CardTitle>
+          <Card className="border-none shadow-md bg-card">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-lg font-bold">Operational Status</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="space-y-4">
+              <div className="space-y-5">
                 <div className="space-y-2">
-                  <div className="flex justify-between text-xs">
-                    <span className="text-secondary">Stock Capacity</span>
-                    <span className="font-medium">85%</span>
+                  <div className="flex justify-between text-xs font-bold uppercase tracking-wider text-secondary">
+                    <span>Storage Load</span>
+                    <span className="text-primary">85%</span>
                   </div>
-                  <div className="h-2 w-full rounded-full bg-secondary/10 overflow-hidden">
+                  <div className="h-2.5 w-full rounded-full bg-secondary/10 overflow-hidden shadow-inner">
                     <div className="h-full bg-accent w-[85%] rounded-full"></div>
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <div className="flex justify-between text-xs">
-                    <span className="text-secondary">Fulfillment Rate</span>
-                    <span className="font-medium">92%</span>
+                  <div className="flex justify-between text-xs font-bold uppercase tracking-wider text-secondary">
+                    <span>Fulfillment Rate</span>
+                    <span className="text-primary">92%</span>
                   </div>
-                  <div className="h-2 w-full rounded-full bg-secondary/10 overflow-hidden">
+                  <div className="h-2.5 w-full rounded-full bg-secondary/10 overflow-hidden shadow-inner">
                     <div className="h-full bg-emerald-500 w-[92%] rounded-full"></div>
                   </div>
                 </div>
