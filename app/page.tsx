@@ -109,10 +109,10 @@ export default function DashboardPage() {
         </div>
 
         <div className="flex md:items-center gap-3 md:flex-row flex-col">
-          <div className="flex items-center bg-card border border-border rounded-xl px-4 py-2 shadow-sm transition-all hover:shadow-md">
-            <Calendar className="h-4 w-4 text-secondary mr-2" />
-            <span className="text-sm font-bold text-primary">2024-05-01 to 2024-05-30</span>
-          </div>
+          <Button variant="outline" size="sm" className="h-10 px-4 gap-2 bg-card border-border font-bold text-primary rounded-xl">
+            <Calendar className="h-4 w-4 mr-2" />
+            <span>2024-05-01 to 2024-05-30</span>
+          </Button>
           <div className="flex items-center gap-2 ">
             <Button variant="outline" size="sm" className="h-10 px-4 gap-2 bg-card border-border font-bold text-primary rounded-xl">
               <Filter className="h-4 w-4" /> Filter

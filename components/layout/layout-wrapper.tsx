@@ -21,7 +21,7 @@ export function LayoutWrapper({ children }: { children: React.ReactNode }) {
 
       {/* Main Content Area */}
       <div className={cn(
-        "flex flex-1 flex-col transition-all duration-300 ease-in-out",
+        "flex flex-1 flex-col transition-all duration-300 ease-in-out min-w-0",
         isSidebarVisible ? "lg:pl-0" : "lg:pl-0" // Sidebar is sticky/fixed, so pl might not be needed if it's display none
       )}>
         <Navbar

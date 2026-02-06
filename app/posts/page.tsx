@@ -125,7 +125,7 @@ export default function PostsPage() {
       {viewMode === 'table' ? (
         <Card className="border-none shadow-xl overflow-hidden bg-card transition-all duration-300">
           <CardContent className="p-0">
-            <Table>
+            <Table className="min-w-[800px]">
               <TableHeader>
                 <TableRow className="bg-background/50 border-border/40 hover:bg-transparent">
                   <TableHead className="pl-6 font-black uppercase text-[10px] tracking-widest text-secondary">Author</TableHead>
@@ -251,17 +251,17 @@ export default function PostsPage() {
       )}
 
       <div className="flex flex-col sm:flex-row items-center justify-between p-6 rounded-2xl bg-card border border-border/50 shadow-lg transition-all duration-300">
-        <div className="flex items-center gap-6 mb-4 sm:mb-0">
+        <div className="flex sm:items-center gap-4 sm:gap-6 mb-4 sm:mb-0">
           <div className="flex flex-col">
-            <span className="text-[10px] font-black text-secondary uppercase tracking-wider">Communication Logs</span>
-            <span className="text-sm font-bold text-primary">Showing {Math.min(currentPage * ITEMS_PER_PAGE, filteredPosts.length)} of {filteredPosts.length} Threads</span>
+            <span className="text-[10px] font-black text-secondary uppercase tracking-[0.1em] opacity-60">Communication Logs</span>
+            <span className="text-sm font-bold text-primary">Showing {Math.min(currentPage * ITEMS_PER_PAGE, filteredPosts.length)} / {filteredPosts.length}</span>
           </div>
-          <div className="h-8 w-px bg-border hidden md:block"></div>
-          <div className="hidden md:flex flex-col">
-            <span className="text-[10px] font-black text-secondary uppercase tracking-wider">Discussion Velocity</span>
+          <div className="h-8 w-px bg-border hidden sm:block"></div>
+          <div className="flex flex-col">
+            <span className="text-[10px] font-black text-secondary uppercase tracking-[0.1em] opacity-60 text-blue-500">Engagement</span>
             <div className="flex items-center gap-1.5 mt-0.5">
               <TrendingUp className="h-3 w-3 text-emerald-500" />
-              <span className="text-[10px] font-bold text-emerald-600 uppercase tracking-tighter">High Engagement</span>
+              <span className="text-[10px] font-bold text-emerald-600 uppercase tracking-tighter">High Velocity</span>
             </div>
           </div>
         </div>
@@ -270,11 +270,11 @@ export default function PostsPage() {
           <Button
             variant="outline"
             size="sm"
-            className="h-9 px-3 border-border/50 font-bold gap-2 text-secondary hover:text-primary transition-colors"
+            className="h-9 px-3 border-border/50 font-bold gap-2 text-secondary transition-colors"
             onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
             disabled={currentPage === 1}
           >
-            <ChevronLeft className="h-4 w-4" /> Prev
+            <ChevronLeft className="h-4 w-4" /> <span className="hidden sm:inline">Prev</span>
           </Button>
           <div className="flex items-center gap-1 bg-muted p-1 rounded-lg">
             {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
@@ -295,11 +295,11 @@ export default function PostsPage() {
           <Button
             variant="outline"
             size="sm"
-            className="h-9 px-3 border-border/50 font-bold gap-2 text-secondary hover:text-primary transition-colors"
+            className="h-9 px-3 border-border/50 font-bold gap-2 text-secondary transition-colors"
             onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
             disabled={currentPage === totalPages || totalPages === 0}
           >
-            Next <ChevronRight className="h-4 w-4" />
+            <span className="hidden sm:inline">Next</span> <ChevronRight className="h-4 w-4" />
           </Button>
         </div>
       </div>

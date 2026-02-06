@@ -28,7 +28,7 @@ export function StatsCard({
       <CardContent className="p-4">
         <div className="flex items-start justify-between">
           <div className="flex-1 min-w-0">
-            <p className="text-[12px] font-bold text-secondary mb-1 uppercase tracking-wider opacity-70">
+            <p className="text-[10px] font-bold text-secondary mb-1 uppercase tracking-wider opacity-70">
               {title}
             </p>
             <h3 className="text-2xl font-black text-primary mb-4 tracking-tight">

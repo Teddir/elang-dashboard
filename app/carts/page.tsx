@@ -127,7 +127,7 @@ export default function CartsPage() {
       {viewMode === 'table' ? (
         <Card className="border-none shadow-xl overflow-hidden bg-card transition-all duration-300">
           <CardContent className="p-0">
-            <Table>
+            <Table className="min-w-[1000px]">
               <TableHeader>
                 <TableRow className="bg-background/50 border-border/40">
                   <TableHead className="pl-6 font-black uppercase text-[10px] tracking-widest text-secondary">Cart ID</TableHead>
@@ -149,7 +149,7 @@ export default function CartsPage() {
                           <div className="h-7 w-7 rounded-full bg-primary/5 flex items-center justify-center border border-border">
                             <UserIcon className="h-3 w-3 text-secondary" />
                           </div>
-                          <span className="text-xs font-bold text-primary tracking-tight">User {cart.userId}</span>
+                          <span className="text-xs font-bold text-primary tracking-tight truncate max-w-[100px] sm:max-w-none">User {cart.userId}</span>
                         </div>
                       </TableCell>
                       <TableCell className="font-bold text-secondary">{cart.totalProducts} Items</TableCell>
@@ -179,7 +179,7 @@ export default function CartsPage() {
                     {expandedCart === cart.id && (
                       <TableRow className="bg-muted/20">
                         <TableCell colSpan={7} className="p-6">
-                          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 animate-in slide-in-from-top-2 duration-300">
+                          <div className="grid gap-3 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 animate-in slide-in-from-top-2 duration-300">
                             {cart.products.map((product) => (
                               <div key={product.id} className="flex gap-4 p-3 rounded-xl bg-card border border-border/50 shadow-sm group hover:border-accent/40 transition-all">
                                 <div className="relative h-14 w-14 rounded-lg bg-muted flex items-center justify-center shrink-0 border border-border overflow-hidden">
@@ -248,7 +248,7 @@ export default function CartsPage() {
                     <p className="text-[10px] font-black text-secondary uppercase tracking-widest flex items-center gap-1.5">
                       <CreditCard className="h-3 w-3" /> Final Value
                     </p>
-                    <p className="text-xl font-black text-accent">{formatRupiah(cart.discountedTotal)}</p>
+                    <p className="text-xl font-black text-accent truncate">{formatRupiah(cart.discountedTotal)}</p>
                   </div>
                 </div>
 
@@ -287,14 +287,14 @@ export default function CartsPage() {
       )}
 
       <div className="flex flex-col sm:flex-row items-center justify-between p-6 rounded-2xl bg-card border border-border/50 shadow-lg transition-all duration-300">
-        <div className="flex items-center gap-6 mb-4 sm:mb-0">
+        <div className="flex sm:items-center gap-4 sm:gap-6 mb-4 sm:mb-0">
           <div className="flex flex-col">
-            <span className="text-[10px] font-black text-secondary uppercase tracking-wider">Audit Records</span>
-            <span className="text-sm font-bold text-primary">Showing {Math.min(currentPage * ITEMS_PER_PAGE, filteredCarts.length)} of {filteredCarts.length} Sessions</span>
+            <span className="text-[10px] font-black text-secondary uppercase tracking-[0.1em] opacity-60">Audit Records</span>
+            <span className="text-sm font-bold text-primary">Showing {Math.min(currentPage * ITEMS_PER_PAGE, filteredCarts.length)} / {filteredCarts.length}</span>
           </div>
-          <div className="h-8 w-px bg-border hidden md:block"></div>
-          <div className="hidden md:flex flex-col">
-            <span className="text-[10px] font-black text-secondary uppercase tracking-wider">Status Check</span>
+          <div className="h-8 w-px bg-border hidden sm:block"></div>
+          <div className="flex flex-col">
+            <span className="text-[10px] font-black text-secondary uppercase tracking-[0.1em] opacity-60">Status Check</span>
             <div className="flex items-center gap-1.5 mt-0.5">
               <div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></div>
               <span className="text-[10px] font-bold text-emerald-600 uppercase tracking-tighter">Synchronized</span>
@@ -306,11 +306,11 @@ export default function CartsPage() {
           <Button
             variant="outline"
             size="sm"
-            className="h-9 px-3 border-border/50 font-bold gap-2 text-secondary hover:text-primary"
+            className="h-9 px-3 border-border/50 font-bold gap-2 text-secondary"
             onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
             disabled={currentPage === 1}
           >
-            <ChevronLeft className="h-4 w-4" /> Prev
+            <ChevronLeft className="h-4 w-4" /> <span className="hidden sm:inline">Prev</span>
           </Button>
           <div className="flex items-center gap-1 bg-muted p-1 rounded-lg">
             {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
@@ -331,11 +331,11 @@ export default function CartsPage() {
           <Button
             variant="outline"
             size="sm"
-            className="h-9 px-3 border-border/50 font-bold gap-2 text-secondary hover:text-primary"
+            className="h-9 px-3 border-border/50 font-bold gap-2 text-secondary"
             onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
             disabled={currentPage === totalPages || totalPages === 0}
           >
-            Next <ChevronRight className="h-4 w-4" />
+            <span className="hidden sm:inline">Next</span> <ChevronRight className="h-4 w-4" />
           </Button>
         </div>
       </div>

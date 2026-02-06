@@ -15,7 +15,8 @@ import {
   Mail,
   Info,
   AlertCircle,
-  CheckCircle2
+  CheckCircle2,
+  X
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -100,15 +101,36 @@ export function Navbar({ onMenuClick, onSidebarToggle, isSidebarVisible }: Navba
     <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between border-b border-border bg-card/80 px-4 backdrop-blur-md lg:px-6">
       <div className="flex items-center gap-4">
         <Button variant="ghost" size="icon" onClick={onMenuClick} className="lg:hidden">
-          <Menu className="h-6 w-6" />
+          {isSidebarVisible ? (
+            <Menu className="h-6 w-6" />
+          ) : (
+            <X className="h-6 w-6" />
+          )}
         </Button>
         <Button
           variant="ghost"
           size="icon"
           onClick={onSidebarToggle}
-          className="hidden lg:flex text-secondary hover:text-primary transition-all duration-300"
+          className="hidden lg:flex text-secondary hover:text-primary"
         >
-          <Menu className={cn("h-6 w-6 transition-transform duration-300", !isSidebarVisible && "rotate-180")} />
+          <span className="relative h-6 w-6">
+            <Menu
+              className={cn(
+                "absolute h-6 w-6 transition-all duration-300",
+                isSidebarVisible
+                  ? "opacity-100 rotate-0 scale-100"
+                  : "opacity-0 -rotate-90 scale-75"
+              )}
+            />
+            <X
+              className={cn(
+                "absolute h-6 w-6 transition-all duration-300",
+                isSidebarVisible
+                  ? "opacity-0 rotate-90 scale-75"
+                  : "opacity-100 rotate-0 scale-100"
+              )}
+            />
+          </span>
         </Button>
         <form onSubmit={handleSearch} className="relative hidden w-96 md:block">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-secondary" />

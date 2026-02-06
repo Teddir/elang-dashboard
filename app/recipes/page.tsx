@@ -156,7 +156,7 @@ export default function RecipesPage() {
                     size="sm"
                     className={cn(
                       "rounded-xl text-[9px] font-black uppercase h-7 px-3 transition-all",
-                      selectedTag === tag ? "shadow-md shadow-primary/20" : "border-border/50 text-secondary hover:text-primary"
+                      selectedTag === tag ? "shadow-md shadow-primary/20" : "border-border/50 text-secondary"
                     )}
                     onClick={() => handleTagFilter(tag)}
                   >
@@ -279,7 +279,7 @@ export default function RecipesPage() {
                   </div>
                 </CardContent>
                 <CardFooter className="p-6 pt-0">
-                  <Button variant="outline" className="w-full h-11 rounded-xl font-black uppercase text-[10px] tracking-widest border-border/50 group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary transition-all gap-2">
+                  <Button variant="outline" className="w-full h-11 rounded-xl font-black uppercase text-[10px] tracking-widest border-border/50 transition-all gap-2">
                     Master This Dish <ChevronRight className="h-4 w-4" />
                   </Button>
                 </CardFooter>

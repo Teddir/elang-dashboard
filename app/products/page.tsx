@@ -163,7 +163,7 @@ function ProductsContent() {
           </div>
         </CardHeader>
         <CardContent className="p-0">
-          <Table>
+          <Table className="min-w-[1000px]">
             <TableHeader>
               <TableRow className="hover:bg-transparent bg-background/50 border-none">
                 <TableHead className="w-[100px] font-bold uppercase text-[10px] tracking-widest pl-6">Product</TableHead>
@@ -188,9 +188,9 @@ function ProductsContent() {
                     </div>
                   </TableCell>
                   <TableCell>
-                    <div className="font-black text-primary text-base leading-tight">{product.title}</div>
+                    <div className="font-black text-primary text-base leading-tight">{product.title || '-'}</div>
                     <div className="flex items-center gap-2 mt-1">
-                      <span className="text-xs text-secondary font-bold uppercase tracking-tight">{product.brand}</span>
+                      <span className="text-xs text-secondary font-bold uppercase tracking-tight">{product.brand || '-'}</span>
                       <span className="h-1 w-1 rounded-full bg-border"></span>
                       <Badge variant="secondary" className="text-[9px] h-4 uppercase font-black bg-primary/5 text-secondary border-none">{product.category.replace('-', ' ')}</Badge>
                     </div>
@@ -248,8 +248,19 @@ function ProductsContent() {
           </Table>
         </CardContent>
         <div className="flex flex-col sm:flex-row items-center justify-between p-6 border-t border-border/50 bg-card/80">
-          <div className="text-xs font-bold text-secondary uppercase tracking-widest mb-4 sm:mb-0">
-            Displaying <span className="text-primary">{Math.min(currentPage * ITEMS_PER_PAGE, filteredProducts.length)}</span> of <span className="text-primary">{filteredProducts.length}</span> SKU Items
+          <div className="flex sm:items-center gap-4 sm:gap-6 mb-4 sm:mb-0">
+            <div className="flex flex-col">
+              <span className="text-[10px] font-black text-secondary uppercase tracking-[0.1em] opacity-60">Inventory Status</span>
+              <span className="text-sm font-bold text-primary italic">Displaying {Math.min(currentPage * ITEMS_PER_PAGE, filteredProducts.length)} / {filteredProducts.length} SKU</span>
+            </div>
+            <div className="h-8 w-px bg-border hidden sm:block"></div>
+            <div className="flex flex-col">
+              <span className="text-[10px] font-black text-secondary uppercase tracking-[0.1em] opacity-60">Sync State</span>
+              <div className="flex items-center gap-2 mt-0.5">
+                <div className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="text-[10px] font-bold text-emerald-600 uppercase">Live Catalog</span>
+              </div>
+            </div>
           </div>
           <div className="flex items-center gap-3">
             <Button
@@ -259,7 +270,7 @@ function ProductsContent() {
               onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
               disabled={currentPage === 1}
             >
-              <ChevronLeft className="h-4 w-4 mr-2" /> Previous
+              <ChevronLeft className="h-4 w-4 mr-2" /> <span className="hidden sm:inline">Previous</span>
             </Button>
             <div className="flex items-center gap-1 bg-muted p-1 rounded-lg">
               {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
@@ -284,7 +295,7 @@ function ProductsContent() {
               onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
               disabled={currentPage === totalPages || totalPages === 0}
             >
-              Next <ChevronRight className="h-4 w-4 ml-2" />
+              <span className="hidden sm:inline">Next</span> <ChevronRight className="h-4 w-4 ml-2" />
             </Button>
           </div>
         </div>
