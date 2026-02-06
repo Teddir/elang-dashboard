@@ -24,6 +24,8 @@ import { useRouter } from "next/navigation";
 
 interface NavbarProps {
   onMenuClick: () => void;
+  onSidebarToggle: () => void;
+  isSidebarVisible: boolean;
 }
 
 const notifications = [
@@ -33,7 +35,7 @@ const notifications = [
   { id: 4, title: "System Update", time: "3 hours ago", icon: Mail, color: "text-primary", bg: "bg-primary/5" },
 ];
 
-export function Navbar({ onMenuClick }: NavbarProps) {
+export function Navbar({ onMenuClick, onSidebarToggle, isSidebarVisible }: NavbarProps) {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const [showProfile, setShowProfile] = useState(false);
@@ -95,10 +97,18 @@ export function Navbar({ onMenuClick }: NavbarProps) {
   }, []);
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between border-b border-border bg-card/80 px-4 backdrop-blur-md lg:px-8">
+    <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between border-b border-border bg-card/80 px-4 backdrop-blur-md lg:px-6">
       <div className="flex items-center gap-4">
         <Button variant="ghost" size="icon" onClick={onMenuClick} className="lg:hidden">
           <Menu className="h-6 w-6" />
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={onSidebarToggle}
+          className="hidden lg:flex text-secondary hover:text-primary transition-all duration-300"
+        >
+          <Menu className={cn("h-6 w-6 transition-transform duration-300", !isSidebarVisible && "rotate-180")} />
         </Button>
         <form onSubmit={handleSearch} className="relative hidden w-96 md:block">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-secondary" />

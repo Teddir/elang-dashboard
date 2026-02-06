@@ -3,24 +3,33 @@
 import { useState } from "react";
 import { Sidebar } from "./sidebar";
 import { Navbar } from "./navbar";
+import { cn } from "@/lib/utils";
 
 export function LayoutWrapper({ children }: { children: React.ReactNode }) {
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isSidebarVisible, setIsSidebarVisible] = useState(true);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   return (
-    <div className="flex min-h-screen bg-background text-foreground">
-      {/* Sidebar Component handles its own responsive behavior */}
+    <div className="flex min-h-screen bg-background text-foreground transition-colors duration-300">
+      {/* Sidebar Component */}
       <Sidebar
-        isOpen={isSidebarOpen}
-        onClose={() => setIsSidebarOpen(false)}
+        isOpen={isSidebarVisible}
+        isMobileOpen={isMobileMenuOpen}
+        onClose={() => setIsMobileMenuOpen(false)}
+        onToggle={() => setIsSidebarVisible(!isSidebarVisible)}
       />
 
       {/* Main Content Area */}
-      <div className="flex flex-1 flex-col lg:pl-0">
-        {/* pl-0 because Sidebar is relative on desktop in the new component or handled by the flex-1 if using a shared wrapper */}
-        {/* Wait, if Sidebar is 'lg:relative', then flex-1 will automatically take the rest. Let's ensure this. */}
-        <Navbar onMenuClick={() => setIsSidebarOpen(true)} />
-        <main className="flex-1 p-4 lg:p-10">
+      <div className={cn(
+        "flex flex-1 flex-col transition-all duration-300 ease-in-out",
+        isSidebarVisible ? "lg:pl-0" : "lg:pl-0" // Sidebar is sticky/fixed, so pl might not be needed if it's display none
+      )}>
+        <Navbar
+          onMenuClick={() => setIsMobileMenuOpen(true)}
+          onSidebarToggle={() => setIsSidebarVisible(!isSidebarVisible)}
+          isSidebarVisible={isSidebarVisible}
+        />
+        <main className="flex-1 p-4 lg:p-6">
           <div className="mx-auto max-w-7xl">
             {children}
           </div>

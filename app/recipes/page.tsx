@@ -119,7 +119,7 @@ export default function RecipesPage() {
           title="Total Catalog"
           value={totalRecipes}
           icon={ChefHat}
-          className="shadow-xl bg-accent text-white border-none"
+          className="shadow-xl border-none"
         />
       </div>
 

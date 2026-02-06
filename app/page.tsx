@@ -2,99 +2,90 @@
 
 import { useEffect, useState } from "react";
 import {
-  ShoppingBag,
-  UtensilsCrossed,
+  Users,
   ShoppingCart,
-  FileText,
+  DollarSign,
+  BarChart3,
+  Calendar,
+  Filter,
+  Share2,
+  ChevronRight,
+  MoreVertical,
   TrendingUp,
-  Package,
-  Clock,
   ArrowRight
 } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
 import { StatsCard } from "@/components/dashboard/stats-card";
 import { ChartWrapper } from "@/components/ui/chart-wrapper";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { productService, recipeService, cartService, postService } from "@/services/dashboardService";
-import { Cart } from "@/types";
-import { formatRupiah } from "@/lib/utils";
 import { ApexOptions } from "apexcharts";
+import { cn } from "@/lib/utils";
 
 export default function DashboardPage() {
-  const [stats, setStats] = useState({
-    products: 0,
-    recipes: 0,
-    carts: 0,
-    posts: 0
-  });
-  const [recentCarts, setRecentCarts] = useState<Cart[]>([]);
-  const [mixedChartSeries, setMixedChartSeries] = useState<ApexOptions['series']>([]);
-  const [difficultyData, setDifficultyData] = useState<number[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    async function fetchData() {
-      try {
-        const [products, recipes, carts, posts] = await Promise.all([
-          productService.getAll(100),
-          recipeService.getAll(100),
-          cartService.getAll(10),
-          postService.getAll(100)
-        ]);
-
-        setStats({
-          products: products.total,
-          recipes: recipes.total,
-          carts: carts.total,
-          posts: posts.total
-        });
-
-        setRecentCarts(carts.carts);
-
-        // Process Mixed Chart Data to match requested "Professional" look
-        // We'll use Area (Profit), Column (Growth), Line (Sales)
-        const growthData = [140, 120, 190, 360, 140, 230, 170, 340, 260, 260, 120, 320];
-        const profitData = [210, 620, 480, 260, 520, 680, 410, 640, 520, 460, 530, 210];
-        const salesData = [200, 330, 110, 130, 380, 420, 580, 330, 380, 640, 450, 480];
-
-        setMixedChartSeries([
-          {
-            name: 'Profit',
-            type: 'area',
-            data: profitData
-          },
-          {
-            name: 'Growth',
-            type: 'column',
-            data: growthData
-          },
-          {
-            name: 'Sales',
-            type: 'line',
-            data: salesData
-          }
-        ]);
-
-        // Process Recipe Difficulty
-        const difficulty: Record<string, number> = { "Easy": 0, "Medium": 0, "Hard": 0 };
-        recipes.recipes.forEach(r => {
-          if (difficulty[r.difficulty] !== undefined) {
-            difficulty[r.difficulty]++;
-          }
-        });
-        setDifficultyData(Object.values(difficulty));
-
-      } catch (error) {
-        console.error("Failed to fetch dashboard data", error);
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    fetchData();
+    const timer = setTimeout(() => setLoading(false), 800);
+    return () => clearTimeout(timer);
   }, []);
+
+  const salesOverviewSeries = [
+    {
+      name: 'Growth',
+      type: 'column',
+      data: [140, 120, 190, 360, 140, 230, 170, 340, 260, 260, 120, 320]
+    },
+    {
+      name: 'Profit',
+      type: 'area',
+      data: [210, 620, 480, 260, 520, 680, 410, 640, 520, 460, 530, 210]
+    },
+    {
+      name: 'Sales',
+      type: 'line',
+      data: [200, 330, 110, 130, 380, 420, 580, 330, 380, 640, 450, 480]
+    }
+  ];
+
+  const orderStatsOptions: ApexOptions = {
+    chart: {
+      type: 'radialBar',
+      offsetY: -20,
+      sparkline: { enabled: true },
+      background: "transparent"
+    },
+    plotOptions: {
+      radialBar: {
+        startAngle: -100,
+        endAngle: 100,
+        track: {
+          background: "#f1f5f9",
+          strokeWidth: '97%',
+          margin: 5,
+        },
+        dataLabels: {
+          name: {
+            show: true,
+            fontSize: '24px',
+            fontWeight: 700,
+            offsetY: -20,
+            color: 'var(--secondary)'
+          },
+          value: {
+            offsetY: -18,
+            fontSize: '14px',
+            fontWeight: 800,
+            color: 'var(--secondary)'
+          }
+        }
+      }
+    },
+    colors: ['#6366f1'],
+    labels: ['Total'],
+  };
 
   if (loading) {
     return (
@@ -105,239 +96,302 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-4xl font-black text-primary tracking-tight">Executive Dashboard</h1>
-        <p className="text-secondary font-medium">Monitoring platform performance and global metrics in real-time.</p>
-      </div>
-
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        <StatsCard
-          title="Total Products"
-          value={stats.products}
-          icon={ShoppingBag}
-          trend={{ value: 12, isUp: true }}
-        />
-        <StatsCard
-          title="Total Recipes"
-          value={stats.recipes}
-          icon={UtensilsCrossed}
-          trend={{ value: 5, isUp: true }}
-          className="bg-accent text-white"
-        />
-        <StatsCard
-          title="Active Carts"
-          value={stats.carts}
-          icon={ShoppingCart}
-          trend={{ value: 2.1, isUp: false }}
-        />
-        <StatsCard
-          title="Total Posts"
-          value={stats.posts}
-          icon={FileText}
-          trend={{ value: 8, isUp: true }}
-        />
-      </div>
-
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2">
-          <ChartWrapper
-            title="Sales Overview"
-            type="line"
-            series={mixedChartSeries}
-            options={{
-              chart: {
-                stacked: false,
-                toolbar: { show: false },
-                zoom: { enabled: false }
-              },
-              stroke: {
-                width: [0, 0, 4],
-                curve: 'smooth'
-              },
-              colors: ['#f1f5f9', '#6366f1', '#d946ef'], // Grey Area, Indigo Column, Magenta Line
-              fill: {
-                type: ['gradient', 'solid', 'solid'],
-                gradient: {
-                  shadeIntensity: 1,
-                  opacityFrom: 0.7,
-                  opacityTo: 0.2,
-                  stops: [0, 90, 100]
-                }
-              },
-              xaxis: {
-                categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Agu', 'Sep', 'Oct', 'Nov', 'Dec'],
-                axisBorder: { show: false },
-                axisTicks: { show: false }
-              },
-              yaxis: {
-                min: 0,
-                max: 700,
-                tickAmount: 7,
-                labels: {
-                  style: { colors: '#94a3b8', fontWeight: 600 }
-                }
-              },
-              grid: {
-                borderColor: '#f1f5f9',
-                strokeDashArray: 4,
-                xaxis: { lines: { show: false } }
-              },
-              legend: {
-                position: 'bottom',
-                horizontalAlign: 'center'
-              },
-              plotOptions: {
-                bar: {
-                  borderRadius: 4,
-                  columnWidth: '15%'
-                }
-              },
-              markers: {
-                size: 0,
-                hover: { size: 6 }
-              }
-            }}
-          />
+    <div className="space-y-8 animate-in fade-in duration-700 max-w-[1600px] mx-auto pb-12">
+      {/* Header */}
+      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2 text-[12px] font-bold text-secondary uppercase tracking-widest opacity-60">
+            <span className="text-accent underline underline-offset-4 decoration-2">Dashboards</span>
+            <ChevronRight className="h-3 w-3" />
+            <span>Sales Dashboard</span>
+          </div>
+          <h1 className="text-3xl font-black text-primary tracking-tight ">Sales Dashboard</h1>
         </div>
 
-        <div>
-          <ChartWrapper
-            title="Culinary Complexity"
-            type="donut"
-            series={difficultyData}
-            options={{
-              labels: ['Easy', 'Medium', 'Hard'],
-              colors: ['#10b981', '#f59e0b', '#ef4444'],
-              legend: { position: 'bottom' },
-              plotOptions: {
-                pie: {
-                  donut: {
-                    size: '75%',
-                    labels: {
-                      show: true,
-                      total: {
-                        show: true,
-                        label: 'Total',
-                        fontSize: '14px',
-                        fontWeight: 'bold'
+        <div className="flex md:items-center gap-3 md:flex-row flex-col">
+          <div className="flex items-center bg-card border border-border rounded-xl px-4 py-2 shadow-sm transition-all hover:shadow-md">
+            <Calendar className="h-4 w-4 text-secondary mr-2" />
+            <span className="text-sm font-bold text-primary">2024-05-01 to 2024-05-30</span>
+          </div>
+          <div className="flex items-center gap-2 ">
+            <Button variant="outline" size="sm" className="h-10 px-4 gap-2 bg-card border-border font-bold text-primary rounded-xl">
+              <Filter className="h-4 w-4" /> Filter
+            </Button>
+            <Button variant="primary" size="sm" className="h-10 px-6 gap-2 bg-accent hover:opacity-90 font-bold text-white shadow-lg shadow-accent/20 rounded-xl">
+              <Share2 className="h-4 w-4" /> Share
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      {/* Main Grid */}
+      <div className="grid gap-6 lg:grid-cols-12">
+        {/* Sales Overview */}
+        <div className="lg:col-span-8 space-y-6">
+
+          {/* Top Stats Cards */}
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <StatsCard
+              title="Total Products"
+              value="854"
+              icon={ShoppingCart}
+              trend={{ value: 2.56, isUp: true }}
+              iconClassName="bg-[#6366f1]/10 text-[#6366f1]"
+            />
+            <StatsCard
+              title="Total Users"
+              value="31,876"
+              icon={Users}
+              trend={{ value: 0.34, isUp: true }}
+              iconClassName="bg-accent/10 text-accent"
+            />
+            <StatsCard
+              title="Total Revenue"
+              value="$34,241"
+              icon={DollarSign}
+              trend={{ value: 7.66, isUp: true }}
+              iconClassName="bg-rose-500/10 text-rose-500"
+            />
+            <StatsCard
+              title="Total Sales"
+              value="1,76,586"
+              icon={BarChart3}
+              trend={{ value: 0.74, isUp: false }}
+              iconClassName="bg-amber-500/10 text-amber-500"
+            />
+          </div>
+
+          <div className="gap-4 grid grid-cols-1 md:grid-cols-3">
+            <div className="col-span-2">
+              <Card className="border-none shadow-[0_8px_30px_rgb(0,0,0,0.04)] bg-card/60 backdrop-blur-sm flex flex-col">
+                <CardHeader className="flex flex-row items-center justify-between pb-2 pt-4 px-4">
+                  <CardTitle className="text-[10px] font-black uppercase tracking-[0.2em] text-secondary opacity-70">Order Statistics</CardTitle>
+                  <Button variant="ghost" size="icon" className="h-8 w-8">
+                    <MoreVertical className="h-4 w-4" />
+                  </Button>
+                </CardHeader>
+                <CardContent className="flex flex-col gap-4 justify-between h-full p-0">
+                  <ChartWrapper
+                    title="Sales Overview"
+                    type="line"
+                    series={salesOverviewSeries}
+                    options={{
+                      chart: { toolbar: { show: false }, background: "transparent" },
+                      stroke: { width: [0, 0, 3], curve: 'smooth' },
+                      colors: ['#6366f1', '#f1f5f9', '#d946ef'],
+                      fill: {
+                        type: ['solid', 'gradient', 'solid'],
+                        gradient: {
+                          shadeIntensity: 31,
+                          opacityFrom: 0.3,
+                          opacityTo: 0.3,
+                          stops: [0, 90, 100]
+                        }
+                      },
+                      xaxis: {
+                        categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Agu', 'Sep', 'Oct', 'Nov', 'Dec'],
+                        axisBorder: { show: false },
+                        axisTicks: { show: false },
+                        labels: { style: { colors: '#94a3b8', fontWeight: 600 } }
+                      },
+                      yaxis: {
+                        min: 0,
+                        max: 700,
+                        tickAmount: 7,
+                        labels: { style: { colors: '#94a3b8', fontWeight: 600 } }
+                      },
+                      // grid: { borderColor: '#f1f5f9', strokeDashArray: 4 },
+                      legend: {
+                        position: 'bottom',
+                        markers: { offsetX: -4 }
+                      },
+                      plotOptions: {
+                        bar: {
+                          borderRadius: 4,
+                          columnWidth: '20%'
+                        }
                       }
-                    }
-                  }
-                }
-              }
-            }}
-          />
+                    }}
+                  />
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Order Statistics */}
+            <Card className="border-none shadow-[0_8px_30px_rgb(0,0,0,0.04)] bg-card/60 backdrop-blur-sm flex flex-col">
+              <CardHeader className="flex flex-row items-center justify-between pb-2 pt-4 px-4">
+                <CardTitle className="text-[10px] font-black uppercase tracking-[0.2em] text-secondary opacity-70">Order Statistics</CardTitle>
+                <Button variant="ghost" size="icon" className="h-8 w-8">
+                  <MoreVertical className="h-4 w-4" />
+                </Button>
+              </CardHeader>
+              <CardContent className="flex flex-col gap-4 p-0">
+                <div className="flex items-center gap-4 px-4">
+                  <div className="h-10 w-10 rounded-lg bg-blue-50 flex items-center justify-center text-blue-500">
+                    <TrendingUp className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <p className="text-[10px] font-bold uppercase tracking-wider">Total Orders</p>
+                    <div className="flex items-center gap-2">
+                      <span className="text-2xl font-bold text-primary">3,736</span>
+                      <span className="text-[11px] font-bold text-emerald-500">↑ 0.57%</span>
+                    </div>
+                    <div className="ml-auto">
+                      <span className="text-[11px] font-bold text-emerald-500">Earnings ?</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <ChartWrapper
+                    title=""
+                    type="radialBar"
+                    series={[75]}
+                    options={{
+                      ...orderStatsOptions,
+                      plotOptions: {
+                        radialBar: {
+                          ...orderStatsOptions.plotOptions?.radialBar,
+                          dataLabels: {
+                            ...orderStatsOptions.plotOptions?.radialBar?.dataLabels,
+                            value: {
+                              ...orderStatsOptions.plotOptions?.radialBar?.dataLabels?.value,
+                              formatter: () => '3736'
+                            }
+                          }
+                        }
+                      }
+                    }}
+                    height={240}
+                  />
+                  <div className="
+                        flex flex-col gap-2 max-h-[50px] overflow-y-auto justify-center items-center
+                        scrollbar-light dark:scrollbar-dark
+                      ">
+                    {[
+                      { label: "Delivered", color: "bg-blue-500", value: 3736 },
+                      { label: "Cancelled", color: "bg-pink-500", value: 3736 },
+                      { label: "Pending", color: "bg-rose-500", value: 3736 },
+                      { label: "Returned", color: "bg-orange-500", value: 3736 },
+                    ].map((item) => (
+                      <div key={item.label} className="flex items-center gap-2">
+                        <div className={cn("h-2.5 w-2.5 rounded-full", item.color)}></div>
+                        <span className="text-xs font-semibold text-secondary">{item.label}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="px-4 pb-4 border-t border-border pt-4 border-dashed">
+                  <Button variant="outline" className="w-full h-12 rounded-xl text-blue-500 border-blue-200 font-bold gap-2 truncate">
+                    Complete Statistics <ArrowRight className="h-4 w-4" />
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+
+        {/* Sidebar Space */}
+        <div className="lg:col-span-4 space-y-6">
+          {/* Upgrade Card */}
+          <Card className="border-none bg-gradient-to-br from-[#f472b6] to-[#7c3aed] text-white overflow-hidden relative min-h-[220px]">
+            <CardContent className="p-6 relative z-10 flex flex-col justify-between h-full">
+              <div className="space-y-4 max-w-[200px]">
+                <h3 className="text-2xl font-bold leading-tight">Upgrade to get more</h3>
+                <p className="text-sm text-white/80 font-medium">Maximize sales insights. Optimize performance. Achieve success with pro.</p>
+                <Link href="#" className="inline-flex items-center gap-2 text-sm font-bold underline group">
+                  Upgrade To Pro <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
+                </Link>
+              </div>
+              <div className="absolute -bottom-6 right-0 opacity-100 Pointer-events-none">
+                <div className="relative w-full h-full">
+                  <Image
+                    src="/upgrade_pro.png"
+                    alt="Character"
+                    width={190}
+                    height={190}
+                    className="object-contain"
+                  />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Top Selling Categories */}
+          <Card className="lg:col-span-1 border-none shadow-[0_8px_30px_rgb(0,0,0,0.04)] bg-card/60 backdrop-blur-sm">
+            <CardHeader className="flex flex-row items-center justify-between pt-4 px-4 pb-3">
+              <CardTitle className="text-lg font-bold">Top Selling Categories</CardTitle>
+              <Button variant="ghost" size="sm" className="text-secondary opacity-60 text-xs font-bold gap-1">
+                Sort By <ChevronRight className="h-4 w-4 rotate-90" />
+              </Button>
+            </CardHeader>
+            <CardContent className="p-0">
+              <div className="px-4 flex flex-col gap-2 mb-3">
+                <div className="flex h-2 w-full rounded-full bg-muted overflow-hidden">
+                  <div className="w-[40%] bg-blue-500"></div>
+                  <div className="w-[20%] bg-pink-500"></div>
+                  <div className="w-[15%] bg-rose-500"></div>
+                  <div className="w-[15%] bg-orange-500"></div>
+                  <div className="w-[10%] bg-amber-500"></div>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-bold text-secondary uppercase tracking-tight">Overall Sales</span>
+                  <div className="flex items-center gap-4">
+                    <span className="text-[11px] font-black text-emerald-500 bg-emerald-50 px-2 py-0.5 rounded-lg">2.74% ↑</span>
+                    <span className="text-sm font-black text-primary">1,25,875</span>
+                  </div>
+                </div>
+              </div>
+              <div className="divide-y divide-slate-100/50">
+                {[
+                  { name: 'Clothing', value: '31,245', gross: '25% Gross', trend: '0.45%', dot: 'bg-blue-500', badge: 'bg-emerald-500/10 text-emerald-600' },
+                  { name: 'Electronics', value: '29,553', gross: '16% Gross', trend: '0.27%', dot: 'bg-pink-500', badge: 'bg-amber-500/10 text-amber-600' },
+                  { name: 'Grocery', value: '24,577', gross: '22% Gross', trend: '0.63%', dot: 'bg-rose-500', badge: 'bg-purple-500/10 text-purple-600' },
+                  { name: 'Automobiles', value: '19,278', gross: '18% Gross', trend: '1.14%', dot: 'bg-orange-500', badge: 'bg-pink-500/10 text-pink-600' },
+                  { name: 'Others', value: '15,934', gross: '15% Gross', trend: '3.87%', dot: 'bg-amber-500', badge: 'bg-blue-500/10 text-blue-600' },
+                ].map((cat) => (
+                  <div
+                    key={cat.name}
+                    className="grid grid-cols-4 gap-4 items-center px-4 py-3 hover:bg-slate-50/50 transition"
+                  >
+                    {/* Category & Value */}
+                    <div className="col-span-2 flex items-center justify-between gap-4">
+                      <div className="flex items-center gap-2">
+                        <span className={cn("h-2 w-2 rounded-full", cat.dot)} />
+                        <span className="text-xs font-semibold">
+                          {cat.name}
+                        </span>
+                      </div>
+                      <span className="text-xs font-bold">
+                        {cat.value}
+                      </span>
+                    </div>
+
+                    {/* Gross */}
+                    <span className="text-xs font-bold text-secondary opacity-60">
+                      {cat.gross}
+                    </span>
+
+                    {/* Trend */}
+                    <Badge
+                      className={cn(
+                        "ml-auto border-none rounded-lg px-2 py-0.5 text-[10px] font-black",
+                        cat.badge
+                      )}
+                    >
+                      {cat.trend} ↑
+                    </Badge>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <Card className="lg:col-span-2 border-none shadow-lg bg-card">
-          <CardHeader className="pb-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <CardTitle className="text-xl font-bold">Recent Transactions</CardTitle>
-                <CardDescription>Real-time updates from global shopping carts</CardDescription>
-              </div>
-              <Link href="/carts">
-                <Button variant="ghost" size="sm" className="text-accent gap-2 font-bold hover:bg-accent/5">
-                  View All <ArrowRight className="h-4 w-4" />
-                </Button>
-              </Link>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="grid gap-4 sm:grid-cols-2">
-              {recentCarts.slice(0, 6).map((cart) => (
-                <div key={cart.id} className="group relative flex items-center justify-between p-4 rounded-2xl border border-border/50 bg-card hover:border-accent/40 hover:shadow-md transition-all">
-                  <div className="flex items-center gap-4">
-                    <div className="h-12 w-12 rounded-xl bg-accent/10 flex items-center justify-center text-accent group-hover:bg-accent group-hover:text-white transition-colors">
-                      <ShoppingCart className="h-6 w-6" />
-                    </div>
-                    <div>
-                      <p className="font-bold text-primary">Order Ref #{cart.id}</p>
-                      <p className="text-xs text-secondary font-medium tracking-wide">{cart.totalProducts} Premium Items</p>
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <p className="font-black text-lg text-primary">{formatRupiah(cart.discountedTotal)}</p>
-                    <Badge variant="success" className="text-[10px] font-bold py-0.5 rounded-lg">LIVE</Badge>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-
-        <div className="space-y-6">
-          <Card className="bg-primary text-primary-foreground border-none shadow-xl overflow-hidden relative transition-colors duration-300">
-            <div className="absolute top-0 right-0 p-4 opacity-10">
-              <TrendingUp className="h-24 w-24" />
-            </div>
-            <CardHeader>
-              <CardTitle className="text-current font-black text-2xl">Quarterly Review</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-5">
-                <div className="flex items-start gap-4">
-                  <div className="h-10 w-10 rounded-xl bg-white/10 dark:bg-black/20 flex items-center justify-center shrink-0">
-                    <TrendingUp className="h-6 w-6 text-emerald-400" />
-                  </div>
-                  <div>
-                    <p className="font-bold text-sm">Revenue Surplus</p>
-                    <p className="text-xs opacity-70">+12% over target projections</p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-4">
-                  <div className="h-10 w-10 rounded-xl bg-white/10 dark:bg-black/20 flex items-center justify-center shrink-0">
-                    <Package className="h-6 w-6 text-blue-400" />
-                  </div>
-                  <div>
-                    <p className="font-bold text-sm">Inventory Velocity</p>
-                    <p className="text-xs opacity-70">34 new high-demand SKUs added</p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-4">
-                  <div className="h-10 w-10 rounded-xl bg-white/10 dark:bg-black/20 flex items-center justify-center shrink-0">
-                    <Clock className="h-6 w-6 text-amber-400" />
-                  </div>
-                  <div>
-                    <p className="font-bold text-sm">Service Reliability</p>
-                    <p className="text-xs opacity-70">Maintaining 99.9% global uptime</p>
-                  </div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="border-none shadow-md bg-card">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-lg font-bold">Operational Status</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-5">
-                <div className="space-y-2">
-                  <div className="flex justify-between text-xs font-bold uppercase tracking-wider text-secondary">
-                    <span>Storage Load</span>
-                    <span className="text-primary">85%</span>
-                  </div>
-                  <div className="h-2.5 w-full rounded-full bg-secondary/10 overflow-hidden shadow-inner">
-                    <div className="h-full bg-accent w-[85%] rounded-full"></div>
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  <div className="flex justify-between text-xs font-bold uppercase tracking-wider text-secondary">
-                    <span>Fulfillment Rate</span>
-                    <span className="text-primary">92%</span>
-                  </div>
-                  <div className="h-2.5 w-full rounded-full bg-secondary/10 overflow-hidden shadow-inner">
-                    <div className="h-full bg-emerald-500 w-[92%] rounded-full"></div>
-                  </div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+      {/* Bottom Row */}
+      <div className="grid gap-6">
       </div>
     </div>
   );

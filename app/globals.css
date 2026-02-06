@@ -1,26 +1,26 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
-  --primary: #1e293b;
-  --primary-foreground: #f8fafc;
+  --background: #fdfdfd;
+  --foreground: #1e293b;
+  --primary: #0f172a;
+  --primary-foreground: #ffffff;
   --secondary: #64748b;
-  --accent: #3b82f6;
+  --accent: #4f46e5;
   --card: #ffffff;
-  --border: #e2e8f0;
-  --muted: #f1f5f9;
+  --border: #f1f5f9;
+  --muted: #f8fafc;
 }
 
 .dark {
-  --background: #020617;
-  --foreground: #f1f5f9;
-  --primary: #f1f5f9;
-  --primary-foreground: #020617;
+  --background: #0f172a;
+  --foreground: #f8fafc;
+  --primary: #f8fafc;
+  --primary-foreground: #0f172a;
   --secondary: #94a3b8;
-  --accent: #3b82f6;
-  --card: #0f172a;
-  --border: #1e293b;
+  --accent: #818cf8;
+  --card: #1e293b;
+  --border: #334155;
   --muted: #1e293b;
 }
 
@@ -50,4 +50,14 @@ body {
     grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
     gap: 1.5rem;
   }
+}
+
+.scrollbar-light {
+  scrollbar-width: thin;
+  scrollbar-color: #adadadff #d4d4d4ff;
+}
+
+.scrollbar-dark {
+  scrollbar-width: thin;
+  scrollbar-color: #737373 #262626;
 }

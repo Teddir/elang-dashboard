@@ -95,7 +95,7 @@ export function ChartWrapper({ title, type, series, options, height = 350 }: Cha
       fontWeight: 700,
       fontSize: '12px',
       labels: {
-        colors: themeMode === 'dark' ? '#f8fafc' : '#0f172a'
+        colors: themeMode === 'dark' ? '#f8fafc' : '#1e293b'
       },
       markers: {
         offsetX: -4
@@ -110,18 +110,11 @@ export function ChartWrapper({ title, type, series, options, height = 350 }: Cha
   };
 
   return (
-    <Card className="overflow-hidden border-none shadow-xl bg-card transition-all duration-300">
-      <CardHeader className="pb-4 border-b border-border/10 bg-card/30">
-        <CardTitle className="text-[10px] font-black uppercase tracking-[0.2em] text-secondary opacity-70">{title}</CardTitle>
-      </CardHeader>
-      <CardContent className="p-4">
-        <Chart
-          type={type}
-          series={series}
-          options={defaultOptions}
-          height={height}
-        />
-      </CardContent>
-    </Card>
+    <Chart
+      type={type}
+      series={series}
+      options={defaultOptions}
+      height={height}
+    />
   );
 }
