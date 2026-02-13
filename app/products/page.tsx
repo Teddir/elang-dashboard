@@ -117,7 +117,7 @@ function ProductsContent() {
           <h1 className="text-3xl font-black text-primary tracking-tight">Product Management</h1>
           <p className="text-secondary font-medium">Monitoring inventory status and market pricing in Indonesian Rupiah.</p>
         </div>
-        <Button className="w-full md:w-auto gap-3 bg-accent hover:bg-accent/90 shadow-lg shadow-accent/20">
+        <Button className="w-full md:w-auto gap-3 bg-accent text-white hover:bg-accent/90 shadow-lg shadow-accent/20">
           <Plus className="h-4 w-4" /> Add Premium SKU
         </Button>
       </div>

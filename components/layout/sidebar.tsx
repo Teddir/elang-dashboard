@@ -25,6 +25,7 @@ interface SidebarProps {
 const menuItems = [
   { icon: LayoutDashboard, label: "Overview", href: "/", color: "text-slate-600 dark:text-slate-400", bg: "bg-slate-500/10" },
   { icon: ShoppingBag, label: "Inventory", href: "/products", color: "text-slate-600 dark:text-slate-400", bg: "bg-slate-500/10" },
+  { icon: Zap, label: "POS Terminal", href: "/pos-terminal", color: "text-slate-600 dark:text-slate-400", bg: "bg-slate-500/10" },
   { icon: UtensilsCrossed, label: "Recipes", href: "/recipes", color: "text-slate-600 dark:text-slate-400", bg: "bg-slate-500/10" },
   { icon: ShoppingCart, label: "Transactions", href: "/carts", color: "text-slate-600 dark:text-slate-400", bg: "bg-slate-500/10" },
   { icon: FileText, label: "Community", href: "/posts", color: "text-slate-600 dark:text-slate-400", bg: "bg-slate-500/10" },
